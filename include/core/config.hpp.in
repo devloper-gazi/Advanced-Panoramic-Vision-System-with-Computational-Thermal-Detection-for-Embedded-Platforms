@@ -1,0 +1,104 @@
+/**
+ * @file config.hpp
+ * @brief Compile-time configuration for 360 Vision System
+ *
+ * Auto-generated from config.hpp.in by CMake
+ */
+
+#ifndef VISION360_CORE_CONFIG_HPP
+#define VISION360_CORE_CONFIG_HPP
+
+// Version information
+#define VISION360_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define VISION360_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define VISION360_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define VISION360_VERSION "@PROJECT_VERSION@"
+
+// Build configuration
+#cmakedefine BUILD_SHARED_LIBS
+#cmakedefine ENABLE_SIMD
+#cmakedefine ENABLE_TFLITE
+#cmakedefine ENABLE_NCNN
+#cmakedefine ENABLE_LIBCAMERA
+#cmakedefine ENABLE_OPENPNP
+#cmakedefine ENABLE_PTP
+
+// Target architecture
+#define TARGET_ARCH_@TARGET_ARCH@
+
+// Platform-specific settings
+#if defined(TARGET_ARCH_ARM)
+    #define PLATFORM_NAME "ARM"
+    #define SUPPORTS_NEON
+#elif defined(TARGET_ARCH_X86_64) || defined(TARGET_ARCH_X86)
+    #define PLATFORM_NAME "x86"
+    #define SUPPORTS_SSE
+    #define SUPPORTS_AVX
+#endif
+
+// Feature availability macros
+#ifdef ENABLE_SIMD
+    #define HAS_SIMD_SUPPORT 1
+#else
+    #define HAS_SIMD_SUPPORT 0
+#endif
+
+#ifdef ENABLE_TFLITE
+    #define HAS_TFLITE_SUPPORT 1
+#else
+    #define HAS_TFLITE_SUPPORT 0
+#endif
+
+#ifdef ENABLE_NCNN
+    #define HAS_NCNN_SUPPORT 1
+#else
+    #define HAS_NCNN_SUPPORT 0
+#endif
+
+#ifdef ENABLE_LIBCAMERA
+    #define HAS_LIBCAMERA_SUPPORT 1
+#else
+    #define HAS_LIBCAMERA_SUPPORT 0
+#endif
+
+#ifdef ENABLE_PTP
+    #define HAS_PTP_SUPPORT 1
+#else
+    #define HAS_PTP_SUPPORT 0
+#endif
+
+// Performance tuning defaults
+namespace vision360 {
+namespace config {
+
+// Stitching parameters
+constexpr int DEFAULT_ORB_FEATURES = 1000;
+constexpr float HOMOGRAPHY_REPROJ_THRESHOLD = 3.5f;
+constexpr int MIN_MATCH_COUNT = 10;
+constexpr float OVERLAP_RATIO = 0.20f; // 20% overlap
+
+// ML inference parameters
+constexpr int YOLO_INPUT_SIZE = 640;
+constexpr float DETECTION_CONFIDENCE_THRESHOLD = 0.5f;
+constexpr float NMS_IOU_THRESHOLD = 0.45f;
+
+// SIMD parameters
+constexpr int SIMD_ALIGNMENT = 16;
+constexpr int SIMD_VECTOR_SIZE = 4; // floats per vector
+
+// Thermal mapping parameters
+constexpr int CLAHE_TILE_SIZE = 8;
+constexpr double CLAHE_CLIP_LIMIT = 2.5;
+
+// Performance targets
+constexpr int TARGET_FPS = 30;
+constexpr int MAX_LATENCY_MS = 33;
+
+// Synchronization
+constexpr int PTP_SYNC_INTERVAL_MS = 100;
+constexpr int WIFI_SYNC_INTERVAL_MS = 250;
+
+} // namespace config
+} // namespace vision360
+
+#endif // VISION360_CORE_CONFIG_HPP
