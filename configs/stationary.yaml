@@ -1,0 +1,146 @@
+# Stationary Installation Configuration
+# 6-camera setup for fixed high-vantage point with PTP sync
+
+system:
+  name: "Stationary 360 Vision"
+  deployment_type: "stationary"
+  enable_thermal: true
+  enable_ml: true
+
+cameras:
+  num_cameras: 6
+  resolution:
+    width: 1920
+    height: 1080
+  frame_rate: 30
+  pixel_format: "BGR8"
+
+  # Camera positions (degrees, 60° spacing for full 360° coverage)
+  positions:
+    - id: 0
+      name: "cam0"
+      angle: 0
+      device: "/dev/video0"
+      fov: 150
+    - id: 1
+      name: "cam1"
+      angle: 60
+      device: "/dev/video1"
+      fov: 150
+    - id: 2
+      name: "cam2"
+      angle: 120
+      device: "/dev/video2"
+      fov: 150
+    - id: 3
+      name: "cam3"
+      angle: 180
+      device: "/dev/video3"
+      fov: 150
+    - id: 4
+      name: "cam4"
+      angle: 240
+      device: "/dev/video4"
+      fov: 150
+    - id: 5
+      name: "cam5"
+      angle: 300
+      device: "/dev/video5"
+      fov: 150
+
+  # Camera calibration files
+  calibrations:
+    - camera_id: 0
+      file: "calibrations/stationary_cam0.yaml"
+    - camera_id: 1
+      file: "calibrations/stationary_cam1.yaml"
+    - camera_id: 2
+      file: "calibrations/stationary_cam2.yaml"
+    - camera_id: 3
+      file: "calibrations/stationary_cam3.yaml"
+    - camera_id: 4
+      file: "calibrations/stationary_cam4.yaml"
+    - camera_id: 5
+      file: "calibrations/stationary_cam5.yaml"
+
+  # Auto exposure and white balance
+  auto_exposure: true
+  auto_white_balance: true
+
+synchronization:
+  method: "ptp"                 # IEEE 1588 PTP over Ethernet
+  target_accuracy_us: 1         # <1 microsecond with PTP
+  sync_interval_ms: 100
+  enable_hardware_trigger: true
+  master_camera_id: 0
+
+stitching:
+  num_features: 1500            # More features for higher quality
+  match_ratio: 0.7
+  reproj_threshold: 3.0         # Tighter threshold for quality
+  min_matches: 15
+  overlap_ratio: 0.25           # 25% overlap with 150° FOV cameras
+  blend_levels: 6               # More levels for smoother blending
+  use_seam_masks: true
+  use_exposure_compensation: true
+  output_resolution:
+    width: 4096
+    height: 732                 # Cylindrical panorama
+
+thermal:
+  mode: "hsv_intensity"
+  use_clahe: true
+  clahe_tile_size: 8
+  clahe_clip_limit: 2.0         # Lower for high-res
+  temperature_range:
+    min: -10
+    max: 100
+  colormap: "ironbow"
+  invert_colors: false
+  enable_material_inference: false
+
+ml:
+  backend: "ncnn"               # NCNN for better ARM performance
+  model_path: "models/yolov8n_ncnn.param"
+  labels_path: "models/coco_labels.txt"
+  input_size:
+    width: 640
+    height: 640
+  use_int8: true
+  num_threads: 6
+  confidence_threshold: 0.6     # Higher threshold for fewer false positives
+  nms_threshold: 0.40
+  use_tpu: false
+
+enhancement:
+  mode: "auto"
+  enable_adaptive: true
+  day_mode:
+    enable_dehazing: true
+    enable_cloud_detection: true
+  night_mode:
+    enable_low_light: true
+    enhancer: "zero_dce"
+  fog_mode:
+    enable_dcp: true
+    guided_filter: true
+
+performance:
+  target_fps: 18                # Target for 6×1080p stitching
+  max_latency_ms: 55
+  enable_simd: true
+  power_mode: "performance"
+  priority: "high"
+
+storage:
+  enable_recording: true
+  output_dir: "/data/vision360/recordings"
+  format: "mp4"
+  codec: "h264"
+  bitrate: 8000                 # 8 Mbps
+
+logging:
+  level: "INFO"
+  log_file: "/var/log/vision360_stationary.log"
+  enable_performance_stats: true
+  stats_interval_sec: 10

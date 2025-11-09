@@ -39,3 +39,61 @@
 
 # debug information files
 *.dwo
+
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
+# CMake files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+compile_commands.json
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ML models (large files)
+*.tflite
+*.pb
+*.onnx
+*.bin
+*.param
+models/*.tflite
+models/*.pb
+models/*.onnx
+!models/README.md
+
+# Calibration data
+calibrations/*.yaml
+calibrations/*.xml
+
+# Logs
+logs/*.log
+*.log
+
+# Recordings
+recordings/
+*.mp4
+*.avi
+*.h264
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Temporary files
+tmp/
+temp/
+*.tmp

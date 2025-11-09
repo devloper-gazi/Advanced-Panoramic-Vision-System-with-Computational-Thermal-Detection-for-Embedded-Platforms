@@ -1,0 +1,142 @@
+# Mobile Robot Configuration
+# 4-camera adaptive setup for autonomous mobile robots
+
+system:
+  name: "Mobile Robot 360 Vision"
+  deployment_type: "mobile_robot"
+  enable_thermal: true
+  enable_ml: true
+
+cameras:
+  num_cameras: 4
+  resolution:
+    width: 1920
+    height: 1080
+  frame_rate: 30
+  pixel_format: "BGR8"
+
+  positions:
+    - id: 0
+      name: "front"
+      angle: 0
+      device: "/dev/video0"
+      fov: 140
+    - id: 1
+      name: "right"
+      angle: 90
+      device: "/dev/video1"
+      fov: 140
+    - id: 2
+      name: "rear"
+      angle: 180
+      device: "/dev/video2"
+      fov: 140
+    - id: 3
+      name: "left"
+      angle: 270
+      device: "/dev/video3"
+      fov: 140
+
+  calibrations:
+    - camera_id: 0
+      file: "calibrations/robot_cam0.yaml"
+    - camera_id: 1
+      file: "calibrations/robot_cam1.yaml"
+    - camera_id: 2
+      file: "calibrations/robot_cam2.yaml"
+    - camera_id: 3
+      file: "calibrations/robot_cam3.yaml"
+
+synchronization:
+  method: "software"
+  enable_software_alignment: true
+  max_frame_delay_ms: 10
+
+stitching:
+  num_features: 1000
+  match_ratio: 0.7
+  reproj_threshold: 3.5
+  min_matches: 12
+  overlap_ratio: 0.22
+  blend_levels: 5
+  use_seam_masks: true
+  output_resolution:
+    width: 3072
+    height: 768
+  enable_dynamic_scaling: true  # Scale down when battery low
+
+thermal:
+  mode: "hsv_intensity"
+  use_clahe: true
+  clahe_tile_size: 8
+  clahe_clip_limit: 2.5
+  temperature_range:
+    min: 0
+    max: 80
+  colormap: "ironbow"
+
+ml:
+  backend: "tflite"
+  model_path: "models/yolov8n_int8.tflite"
+  labels_path: "models/coco_labels.txt"
+  input_size:
+    width: 640
+    height: 640
+  use_int8: true
+  num_threads: 4
+  confidence_threshold: 0.55
+  nms_threshold: 0.45
+  use_tpu: true
+  enable_tracking: true         # Track objects across frames
+
+enhancement:
+  mode: "auto"
+  enable_adaptive: true
+
+performance:
+  target_fps: 25
+  max_latency_ms: 40
+  enable_simd: true
+  power_mode: "adaptive"        # Adjust based on battery level
+  battery_aware: true
+  low_battery_threshold: 20     # Below 20%, reduce quality
+
+  # Performance profiles
+  profiles:
+    high_performance:
+      resolution: [1920, 1080]
+      fps: 30
+      num_features: 1000
+    balanced:
+      resolution: [1280, 720]
+      fps: 25
+      num_features: 800
+    power_save:
+      resolution: [640, 480]
+      fps: 15
+      num_features: 500
+
+object_tracking:
+  enable: true
+  tracker_type: "CSRT"          # CSRT, KCF, MOSSE
+  max_objects: 20
+  min_confidence: 0.6
+
+navigation_integration:
+  enable: true
+  obstacle_detection: true
+  min_obstacle_distance: 0.5    # meters
+  update_rate_hz: 10
+  coordinate_system: "robot"    # robot, world
+
+storage:
+  enable_recording: false
+  record_on_event: true         # Record when object detected
+  buffer_size_sec: 5            # Pre-event buffer
+  max_file_size_mb: 100
+
+logging:
+  level: "INFO"
+  log_file: "/var/log/vision360_robot.log"
+  enable_performance_stats: true
+  enable_battery_monitoring: true

@@ -1,0 +1,108 @@
+# RC Car Configuration
+# 4-camera setup for mobile RC platform with WiFi sync
+
+system:
+  name: "RC Car 360 Vision"
+  deployment_type: "mobile_rc"
+  enable_thermal: true
+  enable_ml: true
+
+cameras:
+  num_cameras: 4
+  resolution:
+    width: 1280
+    height: 720
+  frame_rate: 30
+  pixel_format: "BGR8"
+
+  # Camera positions (degrees, clockwise from front)
+  positions:
+    - id: 0
+      name: "front"
+      angle: 0
+      device: "/dev/video0"
+      fov: 120
+    - id: 1
+      name: "right"
+      angle: 90
+      device: "/dev/video1"
+      fov: 120
+    - id: 2
+      name: "rear"
+      angle: 180
+      device: "/dev/video2"
+      fov: 120
+    - id: 3
+      name: "left"
+      angle: 270
+      device: "/dev/video3"
+      fov: 120
+
+  # Camera calibration files
+  calibrations:
+    - camera_id: 0
+      file: "calibrations/rc_car_cam0.yaml"
+    - camera_id: 1
+      file: "calibrations/rc_car_cam1.yaml"
+    - camera_id: 2
+      file: "calibrations/rc_car_cam2.yaml"
+    - camera_id: 3
+      file: "calibrations/rc_car_cam3.yaml"
+
+synchronization:
+  method: "wifi_ntp"           # WiFi-based NTP sync
+  target_accuracy_us: 250      # 250 microseconds
+  sync_interval_ms: 250
+  enable_software_alignment: true
+
+stitching:
+  num_features: 800            # Reduced for real-time on embedded
+  match_ratio: 0.7
+  reproj_threshold: 3.5
+  min_matches: 10
+  overlap_ratio: 0.20
+  blend_levels: 4              # Reduced for performance
+  use_seam_masks: true
+  output_resolution:
+    width: 2048
+    height: 512
+
+thermal:
+  mode: "hsv_intensity"
+  use_clahe: true
+  clahe_tile_size: 8
+  clahe_clip_limit: 2.5
+  temperature_range:
+    min: 0
+    max: 80
+  colormap: "ironbow"
+  invert_colors: false
+
+ml:
+  backend: "tflite"
+  model_path: "models/yolov8n_int8.tflite"
+  labels_path: "models/coco_labels.txt"
+  input_size:
+    width: 640
+    height: 640
+  use_int8: true
+  num_threads: 4
+  confidence_threshold: 0.5
+  nms_threshold: 0.45
+  use_tpu: true                # Use Coral TPU if available
+
+enhancement:
+  mode: "auto"                 # Auto-detect day/night/fog
+  enable_adaptive: true
+
+performance:
+  target_fps: 30
+  max_latency_ms: 33
+  enable_simd: true
+  power_mode: "balanced"       # balanced, performance, power_save
+  priority: "realtime"         # realtime, normal
+
+logging:
+  level: "INFO"                # DEBUG, INFO, WARNING, ERROR
+  log_file: "/var/log/vision360_rc.log"
+  enable_performance_stats: true
